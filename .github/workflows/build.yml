@@ -1,0 +1,36 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-linux-android && cargo install cargo-apk --locked
+      - run: cargo apk build --lib
+        env:
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_LATEST_HOME }}
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: target/debug/apk/shin-motion.apk }
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --lib
+      - run: rustup target add aarch64-apple-ios && cargo build --release --target aarch64-apple-ios --bin shin-motion
+      - run: |
+          mkdir -p Payload/ShinMotion.app
+          cp target/aarch64-apple-ios/release/shin-motion ios/Info.plist Payload/ShinMotion.app/
+          zip -r ShinMotion-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: ShinMotion-unsigned.ipa }
+  release:
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - run: gh release create v0.1.${{ github.run_number }} shin-motion.apk ShinMotion-unsigned.ipa -R ${{ github.repository }} --title "Shin Motion 0.1.${{ github.run_number }}" --notes "Build oleh gama"
+        env:
+          GH_TOKEN: ${{ github.token }}

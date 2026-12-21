@@ -1,0 +1,35 @@
+[package]
+name = "shin-motion"
+version = "0.1.0"
+edition = "2021"
+authors = ["gama"]
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+eframe = { version = "0.29", default-features = false, features = ["default_fonts", "wgpu"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.29", default-features = false, features = ["android-native-activity"] }
+winit = { version = "0.30", features = ["android-native-activity"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+wgpu = { version = "22", features = ["metal", "wgsl"] }
+
+[profile.dev]
+opt-level = 2
+debug = false
+
+[package.metadata.android]
+package = "com.gama.shinmotion"
+apk_name = "shin-motion"
+build_targets = ["aarch64-linux-android"]
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34
+[package.metadata.android.application]
+label = "Shin Motion"
