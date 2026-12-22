@@ -9,8 +9,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup target add aarch64-linux-android && cargo install cargo-apk --locked
       - run: bash ci-android.sh
-        env:
-          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_LATEST_HOME }}
       - uses: actions/upload-artifact@v4
         with: { name: android, path: target/debug/apk/shin-motion.apk }
   ios:

@@ -1,4 +1,5 @@
 #!/bin/bash
+export ANDROID_NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"; export ANDROID_NDK_HOME="$ANDROID_NDK_ROOT"; export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
 cargo apk build --lib > log.txt 2>&1
 code=$?
 tail -5 log.txt
