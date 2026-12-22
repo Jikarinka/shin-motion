@@ -8,9 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup target add aarch64-linux-android && cargo install cargo-apk --locked
-      - run: |
-          set -o pipefail
-          cargo apk build --lib 2>&1 | tee log.txt || { msg=$(grep -A8 -E '^(error|Error)' log.txt | head -40); [ -z "$msg" ] && msg=$(tail -30 log.txt); echo "::error::${msg//$'\n'/%0A}"; exit 1; }
+      - run: bash ci-android.sh
         env:
           ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_LATEST_HOME }}
       - uses: actions/upload-artifact@v4
