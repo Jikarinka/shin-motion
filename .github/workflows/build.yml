@@ -11,6 +11,13 @@ jobs:
       - run: bash ci-android.sh
       - uses: actions/upload-artifact@v4
         with: { name: android, path: target/debug/apk/shin-motion.apk }
+      - name: Rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v0.1.${{ github.run_number }}
+        run: |
+          gh release view $TAG -R ${{ github.repository }} || gh release create $TAG -R ${{ github.repository }} --title "Shin Motion 0.1.${{ github.run_number }}" --notes "Build oleh gama" || true
+          gh release upload $TAG target/debug/apk/shin-motion.apk -R ${{ github.repository }} --clobber
   ios:
     runs-on: macos-latest
     steps:
@@ -23,12 +30,10 @@ jobs:
           zip -r ShinMotion-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: ios, path: ShinMotion-unsigned.ipa }
-  release:
-    needs: [android, ios]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { merge-multiple: true }
-      - run: gh release create v0.1.${{ github.run_number }} shin-motion.apk ShinMotion-unsigned.ipa -R ${{ github.repository }} --title "Shin Motion 0.1.${{ github.run_number }}" --notes "Build oleh gama"
+      - name: Rilis
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v0.1.${{ github.run_number }}
+        run: |
+          gh release view $TAG -R ${{ github.repository }} || gh release create $TAG -R ${{ github.repository }} --title "Shin Motion 0.1.${{ github.run_number }}" --notes "Build oleh gama" || true
+          gh release upload $TAG ShinMotion-unsigned.ipa -R ${{ github.repository }} --clobber
